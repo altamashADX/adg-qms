@@ -2,10 +2,6 @@
 
 Standalone quotation management system for signage, fabrication, printing, installation and interiors.
 
-## Source package
-
-The complete initial source snapshot is provided in `source/adg-qms-source.tar.gz`. Extract it to obtain the application workspace. The archive excludes Git metadata and secrets.
-
 ## Stack
 - Next.js 15, React 19 and TypeScript frontend
 - FastAPI, Python 3.12 and SQLAlchemy backend
@@ -13,21 +9,44 @@ The complete initial source snapshot is provided in `source/adg-qms-source.tar.g
 - Decimal-based quotation calculations
 - Docker Compose development environment
 
-## Local run
+## Run locally
 
+### Backend
 ```bash
-tar -xzf source/adg-qms-source.tar.gz
-cd adg-qms
-cp apps/api/.env.example apps/api/.env
-cd apps/api && pip install -r requirements.txt && uvicorn app.main:app --reload
+cd apps/api
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# macOS/Linux: source .venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn app.main:app --reload --port 8000
 ```
 
-In another terminal:
+API docs: http://localhost:8000/docs
 
+### Frontend
 ```bash
-cd adg-qms/apps/web
+cd apps/web
 cp .env.example .env.local
-npm install && npm run dev
+npm install
+npm run dev
 ```
 
-See `docs/IMPLEMENTATION_STATUS.md` and `docs/ROADMAP.md` for implemented features and production gaps. This is a development foundation, not yet approved for live customer quotations: authentication, tenant isolation, CA-approved GST configuration, concurrency controls, integrations and production hardening remain required.
+Open http://localhost:3000.
+
+### Docker
+```bash
+docker compose up --build
+```
+
+## Implemented foundation
+- Client directory and catalogue starter templates.
+- Quotation creation with dimensional area/length/count/fixed calculations.
+- Line and quote discounts, draft/finalized states and revision branching.
+- PDF and CSV export.
+- API health and dashboard endpoints.
+
+## Production warning
+This is a development foundation, not approved for live customer quotations. Authentication, tenant isolation/RLS, CA-approved item-level GST, robust concurrency and immutability, letterhead processing, AI/voice, email/WhatsApp/Drive integrations and production security remain unfinished. Demo rates and tax defaults are not approved commercial data. See `docs/IMPLEMENTATION_STATUS.md` and `docs/ROADMAP.md`.
+
+Never commit secrets. Configure real credentials only through deployment environment secrets.
