@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any -- API response shapes are typed incrementally; replace with shared API DTOs in the next refactor. */
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { api, apiUrl } from "@/lib/api";
