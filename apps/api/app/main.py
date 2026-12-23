@@ -117,6 +117,17 @@ def update_quote(quote_id: str, payload: QuoteUpdate, db: Session = Depends(get_
             q.items.append(QuoteItem(**row))
     db.commit(); db.refresh(q); return {**quote_dict(q), "calculation": recalc(q)}
 
+@app.delete("/api/v1/quotations/{quote_id}", status_code=204)
+def delete_quote(quote_id: str, db: Session = Depends(get_db)):
+    q = db.get(Quotation, quote_id)
+    if not q:
+        raise HTTPException(404, "Quotation not found")
+    if q.locked or q.status == "finalized":
+        raise HTTPException(409, "Finalized quotations cannot be deleted.")
+    db.delete(q)
+    db.commit()
+    return Response(status_code=204)
+
 @app.post("/api/v1/quotations/{quote_id}/lock")
 def lock_quote(quote_id: str, db: Session = Depends(get_db)):
     q = db.get(Quotation, quote_id)
